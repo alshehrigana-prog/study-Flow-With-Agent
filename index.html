@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* إضافات غير موجودة في style.css */
+    .hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+      background: linear-gradient(120deg, #4c2f85, #7c54d6); border-radius: 16px; padding: 30px; margin-bottom: 25px; }
+    .hero h2 { font-size: 28px; margin-bottom: 8px; }
+    .timer { background: #15111f; border-radius: 14px; padding: 18px 26px; text-align: center; }
+    .timer strong { display: block; font-size: 36px; margin: 8px 0 12px; }
+    .timer button { border: 0; border-radius: 8px; padding: 8px 14px; background: #38264e; color: #d8c3ff; cursor: pointer; }
+    .task.done span { text-decoration: line-through; opacity: .5; }
+    .empty { color: #91899f; font-size: 14px; }
+    task-form { grid-template-columns: 1fr; }
+    cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.cal-head button { border: 0; border-radius: 8px; padding: 8px 14px; background: #38264e; color: #d8c3ff; cursor: pointer; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day { min-height: 80px; padding: 6px; border: 1px solid #30273e; border-radius: 8px; background: #100d18; font-size: 12px; }
+.day.name { min-height: auto; text-align: center; color: #a79bb8; }
+.day.now { border-color: #8b5cf6; }
+.event { margin-top: 4px; padding: 3px 5px; border-radius: 5px; background: #8b5cf6; overflow-wrap: anywhere; }
+.ai-box { display: flex; gap: 10px; flex-wrap: wrap; }
+.ai-box input { flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid #38264e; background: #15111f; color: #fff; }
+.ai-box button { border: 0; border-radius: 8px; padding: 10px 18px;
+  background: #7c54d6; color: #fff; cursor: pointer; font-weight: 600; }
+.ai-box button:disabled { opacity: .6; cursor: not-allowed; }
+.ai-status { margin-top: 10px; font-size: 13px; color: #cbb8ff; min-height: 18px; }
+.ai-status.error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">S</div>
+        <h2>StudyFlow</h2>
+      </div>
+      <p class="menu-title">MENU</p>
+      <nav class="nav-menu">
+        <a href="#dashboard" class="nav-link active">Dashboard</a>
+        <a href="#add" class="nav-link">Add task</a>
+        <a href="#tasks" class="nav-link">My schedule</a>
+        <a href="#focus" class="nav-link">Focus timer</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p>Small steps count</p>
+        <span>Plan today, finish one task.</span>
+      </div>
+    </aside>
+     <main class="main-content" id="dashboard">
+      <header class="topbar">
+        <div>
+          <p class="welcome">STUDENT PLANNER</p>
+          <h1>Your study week</h1>
+          <p class="subtitle" id="today"></p>
+        </div>
+        <div class="profile">
+          <div class="profile-avatar">J</div>
+          <span>Jana</span>
+        </div>
+      </header>
+
+      <section class="hero" id="focus">
+        <div>
+          <h2>Ready to focus?</h2>
+          <p>Pick a task and start a 25 minute session.</p>
+        </div>
+        <div class="timer">
+          <span>Focus timer</span>
+          <strong id="time">25:00</strong>
+          <button id="start">Start</button>
+          <button id="reset">Reset</button>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card"><p>All tasks</p><h2 id="total">0</h2><span>On your schedule</span></div>
+        <div class="stat-card"><p>Completed</p><h2 id="done">0</h2><span>Well done</span></div>
+        <div class="stat-card"><p>Remaining</p><h2 id="left">0</h2><span>Still to do</span></div>
+      </section>
+<section class="content-card">
+  <div class="section-heading"><h2>Due soon</h2></div>
+  <div id="soon"></div>
+</section>
+<section class="content-card" id="ai-assistant">
+  <div class="section-heading">
+    <h2>AI task assistant</h2>
+    <p>Example: "أضف مذاكرة داتابيس بكرة، أولوية عالية" or "Review Java tomorrow, Medium priority".</p>
+  </div>
+  <div class="ai-box">
+    <input id="ai-input" type="text" maxlength="300" placeholder="Write a study task in Arabic or English...">
+    <button type="button" id="ai-send">Add with AI</button>
+  </div>
+  <div class="ai-status" id="ai-status" role="status" aria-live="polite"></div>
+</section>
+      <section class="content-card" id="add">
+        <div class="section-heading">
+          <h2>Add a task</h2>
+          <p>Choose a name, date and priority.</p>
+        </div>
+        <form class="task-form" id="form">
+          <input id="name" type="text" placeholder="Task name" aria-label="Task name" required>
+          <input id="date" type="text" placeholder="Date" aria-label="Date" required
+  onfocus="this.type='date'" onblur="if(!this.value) this.type='text'">
+          <select id="priority" aria-label="Priority">
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+          <button type="submit">Add task</button>
+        </form>
+      </section>
+       <section class="content-card" id="calendar">
+  <div class="cal-head">
+    <button type="button" id="prev">Previous</button>
+    <h2 id="month"></h2>
+    <button type="button" id="next">Next</button>
+  </div>
+  <div class="calendar" id="grid"></div>
+</section>
+      <section class="content-card" id="tasks">
+        <div class="section-heading">
+          <h2>My schedule</h2>
+          <p>Sorted by date.</p>
+        </div>
+        <div class="task-form" style="margin-bottom: 15px;">
+  <input id="search" type="text" placeholder="Search tasks" aria-label="Search tasks">
+  <select id="filter" aria-label="Filter">
+    <option>All</option>
+    <option>Completed</option>
+    <option>Remaining</option>
+  </select>
+</div>
+        <div id="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  const $ = id => document.getElementById(id);
+  let tasks = [];
+  const colors = { High: '#dc2626', Medium: '#b45309', Low: '#15803d' };
+  try { tasks = JSON.parse(localStorage.getItem('studyflow')) || []; } catch (e) {}
+
+  let editing = null;
+  let shown = new Date();
+  shown.setDate(1);
+  const saveButton = document.querySelector('#form button');
+
+  $('today').textContent = new Date().toLocaleDateString('en-US',
+    { weekday: 'long', month: 'long', day: 'numeric' });
+
+  function button(text, action) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = action;
+    return b;
+  }
+
+  function startEdit(task) {
+    editing = task;
+    $('name').value = task.name;
+    $('date').type = 'date';
+    $('date').value = task.date;
+    $('priority').value = task.priority;
+    saveButton.textContent = 'Save changes';
+    $('add').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cell(text, className) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    d.className = className;
+    $('grid').append(d);
+    return d;
+  }
+
+  function drawCalendar() {
+    if (!$('grid')) return;
+    const y = shown.getFullYear(), m = shown.getMonth();
+    $('month').textContent = shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    $('grid').innerHTML = '';
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(n => cell(n, 'day name'));
+    for (let i = 0; i < shown.getDay(); i++) cell('', '');
+
+    const last = new Date(y, m + 1, 0).getDate();
+    for (let n = 1; n <= last; n++) {
+      const isToday = new Date(y, m, n).toDateString() === new Date().toDateString();
+      const box = cell(n, isToday ? 'day now' : 'day');
+      const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
+      tasks.filter(t => t.date === key).forEach(t => {
+        const e = document.createElement('div');
+        e.className = 'event';
+        e.style.background = colors[t.priority];
+        e.textContent = t.name;
+        box.append(e);
+      });
+    }
+  }
+  function drawSoon() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  $('soon').innerHTML = '';
+
+  tasks.filter(t => !t.done).forEach(t => {
+    const days = Math.round((new Date(t.date + 'T00:00') - today) / 86400000);
+    if (days > 2) return;
+    const row = document.createElement('div');
+    row.className = 'task';
+    const when = days < 0 ? 'Overdue' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In 2 days';
+    row.textContent = `${t.name} | ${when}`;
+    $('soon').append(row);
+  });
+
+  if (!$('soon').children.length) $('soon').innerHTML = '<p class="empty">Nothing due soon.</p>';
+}
+function applyFilter() {
+  const word = $('search').value.toLowerCase();
+  const type = $('filter').value;
+  const rows = $('list').querySelectorAll('.task');
+
+  rows.forEach((row, i) => {
+    const t = tasks[i];
+    const matches = t.name.toLowerCase().includes(word) &&
+      (type === 'All' || (type === 'Completed') === t.done);
+    row.style.display = matches ? '' : 'none';
+  });
+}
+
+$('search').oninput = applyFilter;
+$('filter').onchange = applyFilter;
+
+ function render() {
+ const WORKER_URL = 'https://studyflow-ai.alshehrigana.workers.dev';
+
+function setAiStatus(msg, isError = false) {
+const el = $('ai-status');
+el.textContent = msg;
+el.className = isError ? 'ai-status error' : 'ai-status';
+}
+
+function todayIso() {
+const now = new Date();
+return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+async function addTaskWithAi() {
+const text = $('ai-input').value.trim();
+if (!text) return setAiStatus('Type a task request first.', true);
+
+$('ai-send').disabled = true;
+setAiStatus('Thinking...');
+
+try {
+const res = await fetch(WORKER_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ text, today: todayIso() })
+});
+const data = await res.json();
+if (!res.ok || data.error) throw new Error(data.error  ||'Request failed (${res.status})');
+
+const name = String(data.name || text).trim();
+const date = /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? data.date : todayIso();
+const priority = ['High', 'Medium', 'Low'].includes(data.priority) ? data.priority : 'Medium';
+
+tasks.push({ name, date, priority, done: false });
+$('ai-input').value = '';
+render();
+setAiStatus(`Added: ${name} | ${date} | ${priority}`);
+}  catch (err) {
+  setAiStatus('Could not add task: ' + err.message, true);
+}finally {
+$('ai-send').disabled = false;
+}
+}
+
+$('ai-send').onclick = addTaskWithAi;
+$('ai-input').onkeydown = e => {
+if (e.key === 'Enter') {
+e.preventDefault();
+addTaskWithAi();
+}
+};
+tasks.sort((a, b) => a.date.localeCompare(b.date));
+try { localStorage.setItem('studyflow', JSON.stringify(tasks)); } catch (e) {}
+$('list').innerHTML = tasks.length ? '' : '<p class="empty">No tasks yet.</p>';
+
+tasks.forEach(task => {
+  const row = document.createElement('div');
+  row.className = task.done ? 'task done' : 'task';
+  row.style.borderLeft = `6px solid ${colors[task.priority]}`;
+  const label = document.createElement('span');
+  label.textContent = `${task.name} | ${task.date} | ${task.priority}`;
+  row.append(
+    label,
+    button('Edit', () => startEdit(task)),
+    button(task.done ? 'Undo' : 'Complete', () => { task.done = !task.done; render(); }),
+    button('Delete', () => { tasks = tasks.filter(t => t !== task); render(); })
+  );
+  $('list').append(row);
+});
+
+    const done = tasks.filter(t => t.done).length;
+    $('total').textContent = tasks.length;
+    $('done').textContent = done;
+    $('left').textContent = tasks.length - done;
+    drawCalendar();
+    drawSoon();
+    applyFilter();
+  }
+
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const data = { name: $('name').value, date: $('date').value, priority: $('priority').value };
+    if (editing && tasks.includes(editing)) Object.assign(editing, data);
+    else tasks.push({ ...data, done: false });
+    editing = null;
+    saveButton.textContent = 'Add task';
+    e.target.reset();
+    render();
+  };
+
+  if ($('prev')) $('prev').onclick = () => { shown.setMonth(shown.getMonth() - 1); drawCalendar(); };
+  if ($('next')) $('next').onclick = () => { shown.setMonth(shown.getMonth() + 1); drawCalendar(); };
+
+  let seconds = 1500, timer = null;
+  function showTime() {
+    $('time').textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    $('start').textContent = 'Start';
+  }
+  $('start').onclick = () => {
+    if (timer) return stop();
+    if (seconds === 0) seconds = 1500;
+    $('start').textContent = 'Pause';
+    timer = setInterval(() => {
+      seconds--;
+      showTime();
+      if (seconds === 0) stop();
+    }, 1000);
+  };
+  $('reset').onclick = () => { stop(); seconds = 1500; showTime(); };
+
+  render();
+</script>
+</body>
+</html>
